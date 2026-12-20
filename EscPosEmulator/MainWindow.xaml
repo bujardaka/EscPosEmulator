@@ -1,0 +1,92 @@
+<Window x:Class="EscPosEmulator.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ESC/POS Thermal Printer Emulator v2" Height="780" Width="1080"
+        Background="#252526">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Toolbar -->
+        <Border Grid.Row="0" Background="#1E1E1E" Padding="10">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Port:" Foreground="White" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox x:Name="PortTextBox" Text="9100" Width="60" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <Button x:Name="StartStopButton" Content="Start Server" Click="StartStopButton_Click" Padding="12,4" Margin="0,0,10,0" Background="#0E639C" Foreground="White" BorderThickness="0"/>
+                <Button Content="Send Test Receipt (Image + QR)" Click="TestPrintButton_Click" Padding="10,4" Margin="0,0,10,0"/>
+                <Button Content="Save PNG" Click="SavePngButton_Click" Padding="10,4" Margin="0,0,10,0"/>
+                <Button Content="Clear Paper" Click="ClearButton_Click" Padding="10,4" Margin="0,0,20,0"/>
+                <CheckBox x:Name="ClearOnNewPrintCheck" Content="Auto-Clear" IsChecked="True" Foreground="White" VerticalAlignment="Center" Margin="0,0,20,0"/>
+                
+                <TextBlock Text="Paper Width:" Foreground="White" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <ComboBox x:Name="PaperWidthCombo" SelectedIndex="1" Width="80" SelectionChanged="PaperWidthCombo_SelectionChanged">
+                    <ComboBoxItem Content="58mm"/>
+                    <ComboBoxItem Content="80mm"/>
+                </ComboBox>
+            </StackPanel>
+        </Border>
+
+        <!-- Main Workspace -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="380"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Thermal Paper Roll View -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Background="#333337" Padding="25">
+                <Border x:Name="PaperContainer" Background="#FFFFFF" Width="384" MinHeight="600" Padding="16"
+                        HorizontalAlignment="Center" VerticalAlignment="Top">
+                    <Border.Effect>
+                        <DropShadowEffect Color="Black" BlurRadius="12" ShadowDepth="4" Opacity="0.5"/>
+                    </Border.Effect>
+                    <FlowDocumentScrollViewer VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled" IsToolBarVisible="False">
+                        <FlowDocument x:Name="ReceiptDocument"
+                                      PagePadding="0"
+                                      FontFamily="Consolas, Courier New"
+                                      FontSize="12"
+                                      LineStackingStrategy="BlockLineHeight"/>
+                    </FlowDocumentScrollViewer>
+                </Border>
+            </ScrollViewer>
+
+            <!-- Right Diagnostics & Hardware Panel -->
+            <Border Grid.Column="1" Background="#1E1E1E" BorderBrush="#3E3E42" BorderThickness="1,0,0,0" Padding="12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Simulated Hardware Switches -->
+                    <GroupBox Grid.Row="0" Header="Simulated Printer Sensors (DLE EOT)" Foreground="#CCCCCC" Margin="0,0,0,12" Padding="8">
+                        <UniformGrid Columns="2">
+                            <CheckBox x:Name="OnlineCheck" Content="Online" IsChecked="True" Foreground="White" Checked="Sensor_Changed" Unchecked="Sensor_Changed" Margin="0,3"/>
+                            <CheckBox x:Name="CoverOpenCheck" Content="Cover Open" Foreground="White" Checked="Sensor_Changed" Unchecked="Sensor_Changed" Margin="0,3"/>
+                            <CheckBox x:Name="PaperOutCheck" Content="Paper Out" Foreground="White" Checked="Sensor_Changed" Unchecked="Sensor_Changed" Margin="0,3"/>
+                            <CheckBox x:Name="PaperNearEndCheck" Content="Paper Near End" Foreground="White" Checked="Sensor_Changed" Unchecked="Sensor_Changed" Margin="0,3"/>
+                        </UniformGrid>
+                    </GroupBox>
+
+                    <TextBlock Grid.Row="1" Text="Live Event &amp; Hex Inspector" Foreground="#CCCCCC" FontWeight="Bold" Margin="0,0,0,6"/>
+
+                    <TextBox Grid.Row="2" x:Name="LogTextBox"
+                             Background="#121212" Foreground="#00FF99"
+                             FontFamily="Consolas" FontSize="11"
+                             IsReadOnly="True" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             Padding="6"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Status Bar -->
+        <Border Grid.Row="2" Background="#007ACC" Padding="10,4">
+            <TextBlock x:Name="StatusText" Text="Status: Stopped" Foreground="White" FontSize="12"/>
+        </Border>
+    </Grid>
+</Window>
